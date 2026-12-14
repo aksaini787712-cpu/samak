@@ -29,6 +29,8 @@ export const OWNER_EMAIL = 'samsaini78771@gmail.com'
 export const OWNER_NAME = 'SAM (Owner)'
 // Initial owner password. Set OWNER_PASSWORD in the environment to rotate it.
 export const OWNER_PASSWORD = process.env.OWNER_PASSWORD || 'SamPanel@78771'
+// Owner mobile used as the second check for instant self-service password reset.
+export const OWNER_PHONE = process.env.OWNER_PHONE || '7877120425'
 
 export const SITE = {
   name: 'SAM SMM PANEL',
