@@ -3,7 +3,7 @@ import path from 'node:path'
 import { Router } from 'express'
 import { UPLOAD_DIR } from '../config.js'
 import { encryptSecret, hashPassword, maskSecret } from '../crypto.js'
-import { getSettings, one, query, setSetting, tx } from '../db.js'
+import { getSettings, one, purgeUsers, query, setSetting, tx } from '../db.js'
 import { requireAdmin, requireAuth } from '../session.js'
 import { uploadImage, uploadedUrl } from '../upload.js'
 import {
@@ -112,6 +112,21 @@ router.get(
       [like],
     )
     res.json({ users })
+  }),
+)
+
+// Owner-only hard reset: removes every account except the owner email.
+router.post(
+  '/users/reset',
+  ah(async (req, res) => {
+    const confirm = String(req.body?.confirm || '').trim().toUpperCase()
+    if (confirm !== 'RESET') throw new HttpError(400, 'Type RESET to confirm this action.')
+    const result = await purgeUsers()
+    res.json({
+      ok: true,
+      ...result,
+      message: `Removed ${result.removed_users} account(s). Only ${result.owner_email} remains.`,
+    })
   }),
 )
 

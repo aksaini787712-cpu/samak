@@ -41,6 +41,41 @@ export function dbMode() {
   return mode
 }
 
+/**
+ * Deletes every account except the owner together with everything attached to
+ * those accounts (orders, payments, transactions, tickets, password resets,
+ * admin grants, wallets) plus public contact enquiries, leaving the panel with
+ * a single admin email. Services, API providers and site settings are kept.
+ */
+export async function purgeUsers() {
+  const owner = await one('SELECT id, email FROM users WHERE email = $1', [OWNER_EMAIL])
+  if (!owner) throw new Error('Owner account is missing, refusing to reset accounts.')
+  return tx(async (scoped) => {
+    const notOwner = 'SELECT id FROM users WHERE id <> $1'
+    const tickets = await scoped(`DELETE FROM support_tickets WHERE user_id IN (${notOwner}) RETURNING id`, [owner.id])
+    const admins = await scoped(`DELETE FROM admins WHERE user_id IN (${notOwner}) RETURNING id`, [owner.id])
+    const resets = await scoped(`DELETE FROM password_resets WHERE user_id IN (${notOwner}) RETURNING id`, [owner.id])
+    const transactions = await scoped(`DELETE FROM transactions WHERE user_id IN (${notOwner}) RETURNING id`, [owner.id])
+    const payments = await scoped(`DELETE FROM payments WHERE user_id IN (${notOwner}) RETURNING id`, [owner.id])
+    const orders = await scoped(`DELETE FROM orders WHERE user_id IN (${notOwner}) RETURNING id`, [owner.id])
+    await scoped(`DELETE FROM wallets WHERE user_id IN (${notOwner})`, [owner.id])
+    const removed = await scoped('DELETE FROM users WHERE id <> $1 RETURNING email', [owner.id])
+    const contacts = await scoped('DELETE FROM contact_messages RETURNING id')
+    return {
+      owner_email: owner.email,
+      removed_users: removed.length,
+      removed_emails: removed.map((row) => row.email),
+      orders: orders.length,
+      payments: payments.length,
+      transactions: transactions.length,
+      tickets: tickets.length,
+      admin_grants: admins.length,
+      password_resets: resets.length,
+      contact_messages: contacts.length,
+    }
+  })
+}
+
 export async function query(sql, params = []) {
   if (mode === 'pg') {
     const result = await pool.query(sql, params)
