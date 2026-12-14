@@ -108,7 +108,7 @@ test('registration, wallet top-up, order placement, refund and admin access', as
 
   // Place an order priced by the server, not the browser.
   const catalogue = await user('/api/services')
-  const service = catalogue.data.services.find((row) => row.type === 'quantity' && row.active)
+  const service = catalogue.data.services.find((row) => row.type === 'quantity')
   const order = await user('/api/orders', {
     method: 'POST',
     body: { service_id: service.id, link: 'https://instagram.com/p/test-reel', quantity: service.min_qty },
