@@ -270,7 +270,9 @@ test('owner can remove every account except the owner email', async () => {
   assert.equal(stats.data.totals.orders, 0)
 
   const deletedSession = await user('/api/auth/me')
-  assert.equal(deletedSession.status, 401, 'a deleted account must lose its session')
+  assert.equal(deletedSession.data.user, null, 'a deleted account must lose its session')
+  const blocked = await user('/api/dashboard')
+  assert.equal(blocked.status, 401, 'a deleted account must not reach protected data')
 
   const services = await admin('/api/admin/services')
   assert.ok(services.data.services.length >= 10, 'the service catalogue must survive the reset')
