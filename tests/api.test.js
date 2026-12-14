@@ -227,3 +227,51 @@ test('support tickets work end to end', async () => {
   assert.equal(detail.data.ticket.status, 'answered')
   assert.ok(detail.data.messages.some((row) => row.sender === 'admin'))
 })
+
+test('owner can remove every account except the owner email', async () => {
+  const user = client()
+  const email = `purge${Date.now()}@example.com`
+  const registered = await user('/api/auth/register', {
+    method: 'POST',
+    body: { name: 'Purge Me', email, password: 'TestPass123' },
+  })
+  assert.equal(registered.status, 201)
+  await user('/api/payments', { method: 'POST', body: { amount: 200, utr: `PURGE${Date.now()}` } })
+  await user('/api/tickets', { method: 'POST', body: { subject: 'Purge test', message: 'Please remove this account.', priority: 'low' } })
+
+  const admin = client()
+  const login = await admin('/api/auth/login', {
+    method: 'POST',
+    body: { email: 'samsaini78771@gmail.com', password: 'SamPanel@78771' },
+  })
+  assert.equal(login.status, 200)
+
+  const guarded = await admin('/api/admin/users/reset', { method: 'POST', body: { confirm: 'nope' } })
+  assert.equal(guarded.status, 400, 'reset must require the confirmation word')
+
+  const notAdmin = await user('/api/admin/users/reset', { method: 'POST', body: { confirm: 'RESET' } })
+  assert.equal(notAdmin.status, 403, 'a normal user must never purge accounts')
+
+  const reset = await admin('/api/admin/users/reset', { method: 'POST', body: { confirm: 'RESET' } })
+  assert.equal(reset.status, 200)
+  assert.equal(reset.data.owner_email, 'samsaini78771@gmail.com')
+  assert.ok(reset.data.removed_emails.includes(email), 'the extra account email should be reported as removed')
+  assert.ok(reset.data.removed_users >= 1)
+
+  const remaining = await admin('/api/admin/users')
+  assert.deepEqual(
+    remaining.data.users.map((row) => row.email),
+    ['samsaini78771@gmail.com'],
+    'only the owner email may remain',
+  )
+
+  const stats = await admin('/api/admin/stats')
+  assert.equal(stats.data.totals.users, 0, 'no buyer accounts should be left')
+  assert.equal(stats.data.totals.orders, 0)
+
+  const deletedSession = await user('/api/auth/me')
+  assert.equal(deletedSession.status, 401, 'a deleted account must lose its session')
+
+  const services = await admin('/api/admin/services')
+  assert.ok(services.data.services.length >= 10, 'the service catalogue must survive the reset')
+})

@@ -13,6 +13,7 @@ export default function AdminUsers() {
   const [editing, setEditing] = useState(null)
   const [balanceForm, setBalanceForm] = useState({ amount: '', note: '' })
   const [resetForm, setResetForm] = useState({ new_password: '' })
+  const [purgeConfirm, setPurgeConfirm] = useState('')
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async (term = '') => {
@@ -87,6 +88,21 @@ export default function AdminUsers() {
       push('Password reset — share the new password with the user')
       setResetForm({ new_password: '' })
       setEditing(null)
+    } catch (err) {
+      push(err.message, 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const purgeAccounts = async (event) => {
+    event.preventDefault()
+    setBusy(true)
+    try {
+      const result = await api('/admin/users/reset', { method: 'POST', body: { confirm: purgeConfirm } })
+      push(`Removed ${result.removed_users} account(s) — only ${result.owner_email} remains`)
+      setPurgeConfirm('')
+      load(search)
     } catch (err) {
       push(err.message, 'error')
     } finally {
@@ -177,6 +193,33 @@ export default function AdminUsers() {
             </table>
           </div>
         )}
+      </div>
+
+      <div className="card" style={{ borderColor: 'rgba(239, 68, 68, 0.35)' }}>
+        <h3 style={{ marginBottom: 6 }}>Reset all accounts</h3>
+        <p className="small muted" style={{ marginBottom: 14 }}>
+          Deletes every account except the owner ({users.find((row) => row.role === 'admin')?.email || 'owner'}),
+          along with their orders, payments, transactions, tickets and contact messages. Services, API providers and
+          settings are kept. This cannot be undone.
+        </p>
+        <form className="inline" onSubmit={purgeAccounts}>
+          <input
+            className="input"
+            aria-label="Type RESET to confirm"
+            placeholder="Type RESET to confirm"
+            value={purgeConfirm}
+            onChange={(event) => setPurgeConfirm(event.target.value)}
+          />
+          <button
+            type="submit"
+            className="btn btn-outline"
+            style={{ borderColor: '#ef4444', color: '#ef4444' }}
+            disabled={busy || purgeConfirm.trim().toUpperCase() !== 'RESET'}
+          >
+            <Icon name="trash" size={15} />
+            Delete all other accounts
+          </button>
+        </form>
       </div>
 
       {editing ? (
