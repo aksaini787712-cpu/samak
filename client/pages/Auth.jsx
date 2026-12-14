@@ -31,6 +31,7 @@ export function Login() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   const onSubmit = async (event) => {
     event.preventDefault()
@@ -71,17 +72,32 @@ export function Login() {
             placeholder="you@example.com"
           />
         </Field>
-        <Field label="Password" id="password">
-          <input
-            id="password"
-            className="input"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={form.password}
-            onChange={(event) => setForm({ ...form, password: event.target.value })}
-            placeholder="Your password"
-          />
+        <Field label="Password" id="password" hint="Passwords are case-sensitive.">
+          <div style={{ position: 'relative' }}>
+            <input
+              id="password"
+              className="input"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+              style={{ paddingRight: 74 }}
+              value={form.password}
+              onChange={(event) => setForm({ ...form, password: event.target.value })}
+              placeholder="Your password"
+            />
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)' }}
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
         </Field>
         <div className="inline" style={{ justifyContent: 'space-between', marginBottom: 16 }}>
           <label className="checkbox">
@@ -96,7 +112,8 @@ export function Login() {
         </button>
       </form>
       <p className="small muted center" style={{ marginTop: 16, marginBottom: 0 }}>
-        Owner admin? Use your owner email to reach the Super Admin dashboard.
+        Owner admin? Log in with your owner email to reach the Super Admin dashboard. Tap “Show” to check
+        exactly what you typed — one wrong character or an auto-capitalised letter is the usual cause.
       </p>
     </AuthShell>
   )
