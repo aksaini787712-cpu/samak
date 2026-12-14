@@ -42,7 +42,7 @@ export const DEFAULT_SETTINGS = {
   upi_id: '7877120425@ybl',
   payee_name: 'ANIL KUMAR SAINI',
   payment_app: 'PhonePe',
-  qr_image: '',
+  qr_image: '/phonepe-qr.png',
   min_deposit: '50',
   support_email: OWNER_EMAIL,
   support_whatsapp: '',

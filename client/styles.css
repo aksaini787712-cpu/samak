@@ -1139,3 +1139,99 @@ td.actions .btn + .btn {
     min-width: 540px;
   }
 }
+
+/* ---------------------------- data tables ---------------------------- */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.table th {
+  text-align: left;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a79bc8;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(168, 130, 255, 0.16);
+  white-space: nowrap;
+}
+.table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(168, 130, 255, 0.09);
+  vertical-align: top;
+}
+.table tbody tr:hover {
+  background: rgba(168, 130, 255, 0.06);
+}
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.table a.link {
+  color: #c4a4ff;
+  text-decoration: none;
+  word-break: break-all;
+}
+.table a.link:hover {
+  text-decoration: underline;
+}
+
+/* --------------------------- support thread -------------------------- */
+.thread {
+  display: grid;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.bubble {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(168, 130, 255, 0.16);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.bubble-admin {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(168, 85, 247, 0.18));
+  border-color: rgba(168, 130, 255, 0.34);
+}
+.kv-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(168, 130, 255, 0.14);
+}
+.kv-card strong {
+  display: block;
+}
+
+/* ------------------------- QR upload / preview ----------------------- */
+.upload-box {
+  border: 1.5px dashed rgba(168, 130, 255, 0.45);
+  border-radius: 16px;
+  padding: 28px 18px;
+  text-align: center;
+  cursor: pointer;
+  color: #cbb8f5;
+  background: rgba(124, 58, 237, 0.08);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.upload-box:hover {
+  border-color: #a855f7;
+  background: rgba(124, 58, 237, 0.16);
+}
+.qr-preview img,
+img.qr-img {
+  width: 232px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 14px;
+  background: #fff;
+  padding: 8px;
+  display: block;
+  box-shadow: 0 20px 50px -26px rgba(168, 85, 247, 0.9);
+}
