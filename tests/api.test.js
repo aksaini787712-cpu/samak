@@ -85,7 +85,7 @@ test('registration, wallet top-up, order placement, refund and admin access', as
   assert.equal(duplicate.status, 409, 'duplicate UTR must be rejected')
 
   const walletBefore = await user('/api/dashboard')
-  assert.equal(walletBefore.data.wallet.balance_paise, 0, 'screenshot alone must not credit the wallet')
+  assert.equal(walletBefore.data.balance_paise, 0, 'screenshot alone must not credit the wallet')
 
   const admin = client()
   const ownerLogin = await admin('/api/auth/login', {
@@ -104,7 +104,7 @@ test('registration, wallet top-up, order placement, refund and admin access', as
   assert.equal(approved.data.balance_paise, 50000)
 
   const afterApproval = await user('/api/dashboard')
-  assert.equal(afterApproval.data.wallet.balance_paise, 50000)
+  assert.equal(afterApproval.data.balance_paise, 50000)
 
   // Place an order priced by the server, not the browser.
   const catalogue = await user('/api/services')
@@ -140,7 +140,7 @@ test('registration, wallet top-up, order placement, refund and admin access', as
   assert.equal(canceled.data.refunded, true)
 
   const refundedWallet = await user('/api/dashboard')
-  assert.equal(refundedWallet.data.wallet.balance_paise, 50000, 'canceled order must return funds')
+  assert.equal(refundedWallet.data.balance_paise, 50000, 'canceled order must return funds')
 
   const transactions = await user('/api/transactions')
   assert.ok(transactions.data.transactions.some((row) => row.type === 'refund'))
