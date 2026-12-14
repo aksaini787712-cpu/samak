@@ -71,6 +71,17 @@ export default function App() {
           </Route>
         </Route>
 
+        {/* Friendly short paths so the pages listed in the brief work directly.
+            Signed-out visitors are handled by RequireAuth, which redirects to /login. */}
+        <Route path="/dashboard" element={<Navigate to="/app" replace />} />
+        <Route path="/new-order" element={<Navigate to="/app/new-order" replace />} />
+        <Route path="/orders" element={<Navigate to="/app/orders" replace />} />
+        <Route path="/add-funds" element={<Navigate to="/app/add-funds" replace />} />
+        <Route path="/payments" element={<Navigate to="/app/payments" replace />} />
+        <Route path="/transactions" element={<Navigate to="/app/transactions" replace />} />
+        <Route path="/support" element={<Navigate to="/app/support" replace />} />
+        <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </ToastProvider>
