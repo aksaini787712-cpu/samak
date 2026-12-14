@@ -57,6 +57,16 @@ const STATUS_LABELS = {
 
 export const statusLabel = (status) => STATUS_LABELS[status] || status || '—'
 
+export const ORDER_STATUSES = [
+  'pending',
+  'in_progress',
+  'processing',
+  'completed',
+  'partial',
+  'canceled',
+  'refunded',
+]
+
 export const PLATFORMS = [
   { id: 'instagram', name: 'Instagram', color: '#e1306c' },
   { id: 'facebook', name: 'Facebook', color: '#1877f2' },
