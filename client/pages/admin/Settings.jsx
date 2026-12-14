@@ -39,11 +39,11 @@ export default function AdminSettings() {
         support_hours: settings.support_hours,
         announcement: settings.announcement,
         upi_id: settings.upi_id,
-        upi_payee: settings.upi_payee,
-        upi_app: settings.upi_app,
+        payee_name: settings.payee_name,
+        payment_app: settings.payment_app,
         min_deposit: settings.min_deposit,
         usd_inr: settings.usd_inr,
-        orders_enabled: settings.orders_enabled,
+        orders_enabled: String(settings.orders_enabled) === 'true' ? 'true' : 'false',
       }
       const data = await api('/admin/settings', { method: 'PUT', body: payload })
       setSettings(data.settings)
@@ -63,7 +63,7 @@ export default function AdminSettings() {
     setUploading(true)
     try {
       const data = await api('/admin/settings/qr', { method: 'POST', body })
-      setSettings(data.settings)
+      setSettings((current) => ({ ...current, qr_image: data.qr_image }))
       push('PhonePe QR uploaded — shown as-is on the Add Funds page')
     } catch (err) {
       push(err.message, 'error')
@@ -77,8 +77,8 @@ export default function AdminSettings() {
     if (!window.confirm('Remove the uploaded QR image?')) return
     try {
       const data = await api('/admin/settings/qr', { method: 'DELETE' })
-      setSettings(data.settings)
-      push('QR image removed')
+      setSettings((current) => ({ ...current, qr_image: '' }))
+      push(data.ok ? 'QR image removed' : 'QR image removed')
     } catch (err) {
       push(err.message, 'error')
     }
@@ -187,7 +187,7 @@ export default function AdminSettings() {
       <div className="card card-pad-lg">
         <div className="card-head">
           <h3>PhonePe UPI collection</h3>
-          <span className="badge badge-purple">{settings.upi_app || 'PhonePe'}</span>
+          <span className="badge badge-purple">{settings.payment_app || 'PhonePe'}</span>
         </div>
         <div className="grid grid-2">
           <div>
@@ -205,8 +205,8 @@ export default function AdminSettings() {
                 id="set-payee"
                 className="input"
                 required
-                value={settings.upi_payee || ''}
-                onChange={(event) => set('upi_payee', event.target.value)}
+                value={settings.payee_name || ''}
+                onChange={(event) => set('payee_name', event.target.value)}
               />
             </Field>
             <Field label="Payment app" id="set-app">
@@ -214,8 +214,8 @@ export default function AdminSettings() {
                 id="set-app"
                 className="input"
                 maxLength={40}
-                value={settings.upi_app || ''}
-                onChange={(event) => set('upi_app', event.target.value)}
+                value={settings.payment_app || ''}
+                onChange={(event) => set('payment_app', event.target.value)}
               />
             </Field>
             <div className="grid grid-2">
@@ -244,9 +244,9 @@ export default function AdminSettings() {
           </div>
           <div>
             <span className="label">PhonePe QR image</span>
-            {settings.upi_qr_url ? (
+            {settings.qr_image ? (
               <div className="qr-preview">
-                <img src={settings.upi_qr_url} alt="PhonePe QR code" />
+                <img src={settings.qr_image} alt="PhonePe QR code" />
                 <div className="btn-row" style={{ marginTop: 12 }}>
                   <button
                     type="button"
@@ -282,7 +282,7 @@ export default function AdminSettings() {
         </div>
       </div>
 
-      {!settings.upi_qr_url ? (
+      {!settings.qr_image ? (
         <Empty title="No QR uploaded yet">
           <p className="small muted">
             Users can still pay to UPI ID {settings.upi_id} and submit the UTR. Upload your PhonePe QR for one-tap
