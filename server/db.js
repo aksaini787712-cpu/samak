@@ -208,6 +208,15 @@ const SCHEMA = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     resolved_at TIMESTAMPTZ
   )`,
+  `CREATE TABLE IF NOT EXISTS contact_messages (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL,
+    subject TEXT NOT NULL DEFAULT '',
+    message TEXT NOT NULL,
+    handled BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
   `CREATE TABLE IF NOT EXISTS settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL DEFAULT ''
@@ -243,6 +252,8 @@ async function migrate() {
   for (const statement of SCHEMA) {
     await query(statement)
   }
+  // Forward-compatible column additions for existing databases.
+  await query("ALTER TABLE api_providers ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'INR'")
 }
 
 async function seed() {

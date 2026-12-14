@@ -49,6 +49,7 @@ export const DEFAULT_SETTINGS = {
   support_hours: 'Mon - Sat, 10:00 AM - 8:00 PM IST',
   announcement: 'Wallet top-ups are verified manually by the admin, usually within 30 minutes.',
   currency: 'INR',
+  usd_inr: '88',
   orders_enabled: 'true',
 }
 
