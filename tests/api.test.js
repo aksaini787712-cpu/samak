@@ -147,7 +147,7 @@ test('registration, wallet top-up, order placement, refund and admin access', as
 
   const stats = await admin('/api/admin/stats')
   assert.equal(stats.status, 200)
-  assert.equal(stats.data.totals.users >= 2, true)
+  assert.equal(stats.data.totals.users, 1, 'only the registered buyer counts as a user')
   assert.equal(stats.data.totals.orders, 1)
 })
 
